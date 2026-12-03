@@ -20,12 +20,12 @@ window.PROJECTS = [
     year: ""
   },
   {
-    title: "Groun Rumble",
-    description: "Proyecto en desarrollo centrado en exploración y combate terrestre.",
+    title: "Ground Rumble",
+    description: "Simulador/juego enfocado en los terremotos y cómo reaccionar ante ellos.",
     image: "assets/img/project-buildings.svg",
     tags: ["Juego", "Acción"],
-    status: "in-progress",
-    repo: "",
+    status: "done",
+    repo: "https://github.com/Frances2345/Ground-Rumble.git",
     demo: "",
     year: ""
   },

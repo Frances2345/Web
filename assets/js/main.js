@@ -111,7 +111,7 @@
             "</h3>" +
             '<span class="group-count">' + members.length + "</span>" +
           "</div>" +
-          '<div class="projects-grid">' + cards + "</div>" +
+          '<div class="projects-grid' + (group.key === "done" ? " projects-grid--featured" : "") + '">' + cards + "</div>" +
         "</div>"
       );
     }).join("");
@@ -435,11 +435,86 @@
     update();
   }
 
+  function initLatveriaFlames() {
+    var band = document.querySelector(".latveria-flames");
+    if (!band) return;
+
+    function deterministic(index, salt) {
+      var value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
+      return value - Math.floor(value);
+    }
+
+    var fire = band.querySelector(".latveria-fire");
+    if (fire) {
+      var tongues = Math.min(22, Math.max(12, Math.round(window.innerWidth / 90)));
+      for (var i = 0; i < tongues; i += 1) {
+        var t = i / Math.max(1, tongues - 1);
+        var center = Math.sin(t * Math.PI);
+        var seedT = deterministic(i, 1);
+
+        var tongue = document.createElement("span");
+        tongue.className = "fire-tongue";
+        tongue.style.left = (4 + t * 92 + (seedT - 0.5) * 4).toFixed(2) + "%";
+        tongue.style.setProperty("--w", (90 + seedT * 70 + center * 40).toFixed(1) + "px");
+        tongue.style.setProperty("--h", (110 + center * 150 + seedT * 50).toFixed(1) + "px");
+        tongue.style.setProperty("--op", (0.55 + center * 0.35).toFixed(2));
+        tongue.style.setProperty("--dur", (2.4 + seedT * 1.8).toFixed(2) + "s");
+        tongue.style.setProperty("--delay", (-seedT * 3).toFixed(2) + "s");
+        fire.appendChild(tongue);
+      }
+    }
+
+    var smoke = band.querySelector(".latveria-smoke");
+    if (!smoke) return;
+
+    var particles = Math.min(40, Math.max(18, Math.round(window.innerWidth / 45)));
+    for (var j = 0; j < particles; j += 1) {
+      var seedS = deterministic(j, 2);
+      var size = 14 + seedS * 30;
+
+      var particle = document.createElement("span");
+      particle.className = "smoke-particle";
+      particle.setAttribute("aria-hidden", "true");
+      particle.style.left = (((j + 0.5) / particles) * 100 + (seedS - 0.5) * 4).toFixed(2) + "%";
+      particle.style.setProperty("--s", size.toFixed(1) + "px");
+      particle.style.setProperty("--blur", (0.6 + seedS * 2.4).toFixed(2) + "px");
+      particle.style.setProperty("--drift", ((seedS - 0.5) * 90).toFixed(1) + "px");
+      particle.style.setProperty("--dur", (5.5 + seedS * 4.5).toFixed(2) + "s");
+      particle.style.setProperty("--delay", (-seedS * 9).toFixed(2) + "s");
+      particle.style.setProperty("--peak", (0.25 + seedS * 0.4).toFixed(2));
+      smoke.appendChild(particle);
+    }
+  }
+
+  function initCardTilt() {
+    var cards = document.querySelectorAll(".project-card");
+    if (!cards.length) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+    cards.forEach(function (card) {
+      card.addEventListener("pointermove", function (event) {
+        var rect = card.getBoundingClientRect();
+        var px = (event.clientX - rect.left) / rect.width - 0.5;
+        var py = (event.clientY - rect.top) / rect.height - 0.5;
+        card.style.setProperty("--tilt-y", (px * 9).toFixed(2) + "deg");
+        card.style.setProperty("--tilt-x", (-py * 9).toFixed(2) + "deg");
+      });
+
+      card.addEventListener("pointerleave", function () {
+        card.style.setProperty("--tilt-y", "0deg");
+        card.style.setProperty("--tilt-x", "0deg");
+      });
+    });
+  }
+
   renderProjects();
   initReveal();
+  initCardTilt();
   initYear();
   initHeroStars();
   initSceneBackground();
   initClickBurst();
   initScrollPath();
+  initLatveriaFlames();
 })();
